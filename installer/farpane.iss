@@ -21,6 +21,7 @@ AppId={#Id}
 AppName={#Name}
 AppVersion={#Version}
 AppVerName={#Name} {#Version}
+AppPublisher=wapenshaw
 VersionInfoVersion={#Version}
 UninstallDisplayName={#Name}
 UninstallDisplayIcon={app}\farpane.exe

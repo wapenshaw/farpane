@@ -1,0 +1,140 @@
+---
+import { Image } from "astro:assets";
+import session from "../../../docs/images/session-settings.webp";
+import settings from "../../../docs/images/settings-light.webp";
+import virtual from "../../../docs/images/virtual-screen.webp";
+import window from "../assets/window.webp";
+import Scene from "../components/Scene.astro";
+import Page from "../layouts/Page.astro";
+import { files, version } from "../lib/release";
+
+const title = "Farpane: control your Mac from Windows or Linux";
+const description = "See and use your Mac in a window on your Windows or Linux PC. Farpane uses the Screen Sharing built into macOS, so you install nothing on the Mac. Free.";
+const data = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Farpane",
+  description,
+  url: Astro.site!.href,
+  image: new URL("/og.png", Astro.site).href,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Windows 11, Linux",
+  softwareVersion: version,
+  license: "https://opensource.org/license/mit",
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+  author: { "@type": "Person", name: "wapenshaw", url: "https://wapenshaw.dev" },
+};
+const pictures = [
+  {
+    heading: "The Mac in a window",
+    points: [
+      "Up to 60 pictures a second at 4K, on a Windows PC with a good graphics card",
+      "The Mac's sound on your PC",
+      "Ctrl+C and Ctrl+V work on the Mac as they do on your PC",
+      "Full screen, with a bar that moves out of the way",
+    ],
+    picture: session,
+    alt: "A Mac's desktop in a Farpane window. The bar at the top is open and shows the settings of the session.",
+  },
+  {
+    heading: "Its screens, or a new one",
+    points: [
+      "Change between the Mac's monitors while you are connected",
+      "Add a virtual screen in the size you need",
+      "Open several Macs at once, each in its own window",
+    ],
+    picture: virtual,
+    alt: "A virtual screen of 1920 by 1080 is chosen beside the two monitors of the Mac.",
+  },
+  {
+    heading: "Files and clipboard",
+    points: [
+      "Drag files and folders from one computer to the other",
+      "Copy text and pictures both ways, once you turn it on",
+      "On Linux, pictures only go to the Mac",
+    ],
+  },
+  {
+    heading: "Settings for each Mac",
+    points: [
+      "All settings of a Mac are on one page",
+      "The next time, one click connects you",
+      "Farpane finds the Macs on your network",
+    ],
+    picture: settings,
+    alt: "The settings of a Mac on one page: sign-in, picture and sound, connection, keyboard and mouse.",
+  },
+];
+const more = [
+  ["Lost connection", "Farpane connects again by itself when the network drops out."],
+  ["View only", "Watch the Mac without sending a click or a key."],
+  ["Slow networks", "The picture takes less data when it has to, and you can set a limit."],
+  ["Exact picture", "Every pixel as it is on the Mac, for work with colors."],
+];
+const downloads = [
+  { system: "Windows 11", file: files.setup, what: "Installer", updates: "Updates itself" },
+  { system: "Windows 11, without installing", file: files.portable, what: "Portable .zip", updates: "Download the new file" },
+  { system: "Debian, Ubuntu, Linux Mint, Pop!_OS", file: files.deb, what: ".deb", updates: "Download the new file" },
+  { system: "Fedora", file: files.rpm, what: ".rpm", updates: "Download the new file" },
+  { system: "Linux, without installing", file: files.appImage, what: "AppImage", updates: "Updates itself" },
+  { system: "Linux with Flatpak", file: files.flatpak, what: ".flatpak", updates: "Download the new file" },
+];
+---
+<Page title={title} description={description} path="/" data={data}>
+<main>
+<div class="journey">
+<div class="scenery"><div class="stage"><button type="button">Scroll to see it work<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"/></svg></button></div></div>
+<section class="hero">
+<Scene />
+<div class="text">
+<h1>Control your Mac from Windows or Linux</h1>
+<p>Farpane uses the Screen Sharing built into macOS. You install nothing on the Mac.</p>
+<div class="get">
+<a class="button" href={files.setup.url}>Download for Windows</a>
+<a href="/linux">Download for Linux</a>
+</div>
+</div>
+<img class="window" src={window.src} width={window.width} height={window.height} alt="Farpane's window. It shows the two screens of a Mac named Studio Mac, with a Connect button on the main one, and a place to add a virtual screen.">
+</section>
+
+{pictures.map(({ heading, points, picture, alt }) => (
+<section class="shown">
+<div>
+<h2>{heading}</h2>
+<ul>{points.map((point) => <li>{point}</li>)}</ul>
+</div>
+{picture && <Image src={picture} alt={alt} quality={90} widths={[720, 1080, picture.width]} sizes="(min-width: 1024px) 60vw, 92vw" />}
+</section>
+))}
+<svg class="hill" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#12172c" d="M0 34C260 6 520 8 800 38s430 30 640 4v48H0z"/></svg>
+</div>
+
+<section class="more">
+<dl>{more.map(([name, what]) => <div><dt>{name}</dt><dd>{what}</dd></div>)}</dl>
+<p><a href="/features">All features</a></p>
+</section>
+
+<section class="ready">
+<h2>Get your Mac ready</h2>
+<ol>
+<li>On the Mac, open <b>System Settings → General → Sharing</b> and turn on <b>Screen Sharing</b>.</li>
+<li>Click the small <b>i</b> beside it, choose <b>Only these users</b>, and add your own account.</li>
+<li>In Farpane, press <b>Find Macs</b>, sign in with that account and press <b>Connect</b>.</li>
+</ol>
+<p>You need a Mac with Apple silicon and macOS 15 or newer. The <a href="/guide">guide</a> has the rest, also for connecting from elsewhere.</p>
+</section>
+
+<section class="downloads" id="download">
+<h2>Download</h2>
+<p>Farpane {version} is free. It has no account and no tracking, and every session is encrypted. <a href="/privacy">Privacy</a> says what is kept where.</p>
+<table>
+<thead><tr><th scope="col">System</th><th scope="col">File</th><th scope="col">New versions</th></tr></thead>
+<tbody>
+{downloads.map(({ system, file, what, updates }) => <tr><th scope="row">{system}</th><td><a href={file.url}>{what}</a></td><td>{updates}</td></tr>)}
+</tbody>
+</table>
+<p>Help with installing: <a href="/windows">Windows</a> and <a href="/linux">Linux</a>.</p>
+</section>
+</main>
+</Page>
+<script src="../scripts/start.ts"></script>

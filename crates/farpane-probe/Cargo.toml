@@ -1,0 +1,20 @@
+[package]
+name = "farpane-probe"
+description = "Headless checks of the M0 gates against a real Mac"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+farpane-protocol.workspace = true
+farpane-session.workspace = true
+png = "0.18"
+rpassword = "7.5"
+zeroize.workspace = true
+
+[dev-dependencies]
+fake-mac.workspace = true
+num-bigint = "0.4"

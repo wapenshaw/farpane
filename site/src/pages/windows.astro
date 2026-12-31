@@ -1,0 +1,29 @@
+---
+import Text from "../layouts/Text.astro";
+import { files, repo } from "../lib/release";
+---
+<Text
+  title="Control a Mac from Windows 11 - Farpane"
+  heading="Farpane for Windows"
+  description="Install Farpane on Windows 11 to see and use your Mac in a window. No admin rights, and nothing to install on the Mac."
+  path="/windows"
+>
+<p>Farpane runs on Windows 11, 64-bit. For smooth video, the PC needs a graphics card or a fast processor that decodes HEVC.</p>
+<p><a class="button" href={files.setup.url}>Download for Windows</a></p>
+
+<h2>Install it</h2>
+<p>Open <a href={files.setup.url}>{files.setup.name}</a>. It installs Farpane for you alone and needs no admin rights.</p>
+<p>Windows can show a blue <b>Windows protected your PC</b> screen. It does that with new apps until enough people have downloaded them, also when they are signed. If you downloaded the file from here, choose <b>More info</b>, and then <b>Run anyway</b>.</p>
+
+<h2>Use it without installing</h2>
+<p>Unpack <a href={files.portable.url}>{files.portable.name}</a> anywhere, also on a memory stick, and open <code>farpane.exe</code>. It keeps its Macs and settings in its own folder. Passwords stay in Windows Credential Manager on the PC.</p>
+
+<h2>New versions</h2>
+<p>Farpane tells you about a new version. An installed one then updates itself when you say so. For the portable one, unpack the new file over the old folder.</p>
+
+<h2>Check a download</h2>
+<p>GitHub builds every file from the public source and records that. With the <a href="https://cli.github.com">GitHub CLI</a>, this checks it:</p>
+<pre><code>gh attestation verify {files.setup.name} --repo {repo.replace("https://github.com/", "")}</code></pre>
+
+<p>Next, <a href="/guide#get-your-mac-ready">get your Mac ready</a>.</p>
+</Text>

@@ -1,0 +1,24 @@
+// GPUI shows the icon with the number 1 in the window and the taskbar.
+1 ICON "icons/farpane.ico"
+
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Farpane"
+      VALUE "FileVersion", VERSION_TEXT
+      VALUE "InternalName", "farpane"
+      VALUE "OriginalFilename", "farpane.exe"
+      VALUE "ProductName", "Farpane"
+      VALUE "ProductVersion", VERSION_TEXT
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

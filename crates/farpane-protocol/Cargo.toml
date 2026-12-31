@@ -1,0 +1,25 @@
+[package]
+name = "farpane-protocol"
+description = "Apple Screen Sharing protocol: SRP sign-in, encrypted records, messages, lossless frames and media streams"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes.workspace = true
+bytemuck.workspace = true
+crypto-bigint.workspace = true
+flate2.workspace = true
+hmac.workspace = true
+pbkdf2.workspace = true
+rand.workspace = true
+rsa.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+num-bigint = "0.4"

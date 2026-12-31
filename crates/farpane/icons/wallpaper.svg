@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d426f"/><stop offset=".45" stop-color="#6d6877"/><stop offset="1" stop-color="#d79a82"/></linearGradient>
+<linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8580a8"/><stop offset="1" stop-color="#c98d94"/></linearGradient>
+<linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#474f82"/><stop offset="1" stop-color="#83698f"/></linearGradient>
+<linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e59d84"/><stop offset=".45" stop-color="#96697f"/><stop offset="1" stop-color="#1f345f"/></linearGradient>
+<linearGradient id="shore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3259"/><stop offset="1" stop-color="#2c3d6b"/></linearGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v600H0z"/>
+<path fill="#7482a8" fill-opacity=".55" d="M0 246c230-14 430-6 690 0-190 22-420 40-690 34zM1000 182c180-16 380-8 600 0v34c-210 0-420-8-600-34z"/>
+<circle cx="1160" cy="424" r="84" fill="#ffe1b3"/>
+<path fill="url(#far)" d="M0 440c90-32 180-52 290-44 120 6 220-56 350-58 130 0 190 86 330 108 180 26 330-60 630-62v216H0z"/>
+<path fill="#a57893" fill-opacity=".5" d="M640 338c110 0 170 60 250 92-60 24-110 34-170 24-50-30-40-80-80-116z"/>
+<path fill="url(#near)" d="M0 416c170-10 260 60 420 74 170 20 280 90 420 110H0zM1600 470c-180 70-300 96-540 130h540z"/>
+<path fill="url(#lake)" d="M0 588h1600v312H0z"/>
+<g fill="#fbd3aa"><path d="M1070 608h180v7h-180z"/><path d="M1024 638h262v8h-262z"/><path d="M1098 676h130v8h-130z"/><path d="M1046 716h264v9h-264z"/><path d="M1116 766h124v9h-124z"/></g>
+<path fill="#574f7c" d="M0 634c190-20 330 24 470 62L300 760 0 720z"/>
+<g fill="#14264b"><path d="M196 534l30 70h-14l24 46h-80l24-46h-14zM264 490l34 84h-16l30 72h-96l30-72h-16zM368 576l22 52h-10l18 36h-60l18-36h-10z"/></g>
+<path fill="url(#shore)" d="M0 662c330-24 560 60 900 238H0z"/>
+<path fill="#16264a" d="M1600 740c-110 34-210 90-310 160h310z"/>
+</svg>

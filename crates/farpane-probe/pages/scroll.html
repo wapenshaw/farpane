@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Farpane Gate B</title>
+<!-- Text scrolls all the time above and below a band. The band is black while
+     the pointer is on the left half of the page and white on the right, so the
+     probe can see when its pointer input took effect. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; color: #111; }
+  body { display: flex; flex-direction: column; }
+  .text { flex: 2; overflow: hidden; font: 14px/20px ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+  #band { flex: 1; background: #808080; }
+</style>
+</head>
+<body>
+<div class="text"><div class="moving"></div></div>
+<div id="band"></div>
+<div class="text"><div class="moving"></div></div>
+<script>
+  const LINES = 400, LINE = 20;
+  const words = "let mut frame session record layout pointer return match event decode update size width height".split(" ");
+  let seed = 1;
+  const next = n => (seed = seed * 48271 % 2147483647) % n;
+  const line = i => String(i).padStart(4) + "  " + Array.from({ length: 60 }, () => words[next(words.length)]).join(" ");
+  const text = Array.from({ length: LINES }, (_, i) => line(i)).join("\n");
+  const moving = [...document.querySelectorAll(".moving")];
+  // Two copies, so the wrap from the end to the start does not show.
+  for (const element of moving) element.textContent = text + "\n" + text;
+
+  const band = document.getElementById("band");
+  addEventListener("mousemove", event => {
+    band.style.background = event.clientX < innerWidth / 2 ? "#000" : "#fff";
+  });
+
+  requestAnimationFrame(function scroll(now) {
+    const offset = now * 0.6 % (LINES * LINE);
+    for (const element of moving) element.style.transform = `translateY(${-offset}px)`;
+    requestAnimationFrame(scroll);
+  });
+</script>
+</body>
+</html>

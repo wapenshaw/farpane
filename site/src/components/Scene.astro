@@ -1,0 +1,28 @@
+---
+// The lake at dusk. Its waterline continues the floor line inside the app's window, see the README.
+---
+<!-- The scene. .horizon sits on the floor line inside the app's window, at every size. -->
+<div class="horizon" aria-hidden="true">
+<div class="sky"></div>
+<div class="lake"></div>
+<!-- One unit is --u. The water starts at y 581, and the paths run on past the 1440 for wide screens. -->
+<svg class="land" viewBox="0 0 1440 900">
+<defs>
+<linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c6796"/><stop offset="1" stop-color="#b98292"/></linearGradient>
+<linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4376"/><stop offset="1" stop-color="#6d5b85"/></linearGradient>
+<clipPath id="above"><path d="M-3000 0h7440v581H-3000z"/></clipPath>
+</defs>
+<g clip-path="url(#above)">
+<circle class="sun" cx="381" cy="581" r="46" fill="#ffe1b3"/>
+<path class="far" fill="url(#far)" d="M462 581C560 566 650 440 800 440S1180 410 1440 380C1800 340 2300 420 4440 400V640H462z"/>
+<path class="near" fill="url(#near)" d="M-3000 500C-1200 470-400 516 0 516 110 516 190 562 306 581V640H-3000zM1120 581C1260 540 1330 490 1440 452 1900 300 2600 420 4440 380V640H1120z"/>
+</g>
+<g class="glints" fill="#fbd3aa"><path d="M311 610h140v5H311z"/><path d="M291 640h180v6H291z"/><path d="M336 676h90v6h-90z"/></g>
+</svg>
+</div>
+<svg class="shore" viewBox="0 560 700 340" aria-hidden="true">
+<path fill="#1b2750" d="M0 668C190 650 420 730 700 900H0z"/>
+<path fill="#101a38" d="M112 560l34 84h-15l30 70H63l30-70H78zM196 612l26 62h-12l22 50h-72l22-50h-12zM42 624l22 52H53l19 42H12l19-42H20z"/>
+</svg>
+<svg class="bank" viewBox="1110 770 330 130" aria-hidden="true"><path fill="#141d3c" d="M1440 770c-120 24-220 66-330 130h330z"/></svg>
+<svg class="ground" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#12172c" d="M0 34C260 6 520 8 800 38s430 30 640 4v48H0z"/></svg>

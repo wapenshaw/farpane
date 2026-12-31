@@ -1,0 +1,15 @@
+---
+import * as guide from "../../../docs/GUIDE.md";
+import Text from "../layouts/Text.astro";
+import { html } from "../lib/document";
+const contents = guide.getHeadings().filter(({ depth }) => depth === 2);
+---
+<Text
+  title="User guide - Farpane"
+  heading="User guide"
+  description="Turn on Screen Sharing on your Mac, connect with Farpane, choose the quality, share files and the clipboard, and fix common problems."
+  path="/guide"
+  contents={contents}
+>
+<Fragment set:html={await html(guide)} />
+</Text>

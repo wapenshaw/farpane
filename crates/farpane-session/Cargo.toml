@@ -1,0 +1,29 @@
+[package]
+name = "farpane-session"
+description = "One connection to a Mac: sign-in, encryption, and the picture it sends"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+farpane-media.workspace = true
+farpane-protocol.workspace = true
+log.workspace = true
+serde.workspace = true
+socket2 = { workspace = true, features = ["all"] }
+zeroize.workspace = true
+
+# For asking the system about a connection, which `std` does not offer.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Networking_WinSock",
+    "Win32_System_IO",
+] }
+
+[dev-dependencies]
+fake-mac.workspace = true

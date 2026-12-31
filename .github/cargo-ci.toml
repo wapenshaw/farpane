@@ -1,0 +1,6 @@
+# Passed to cargo with `--config` in CI only. The dependencies of the dev profile
+# are optimized at 3 for the program's sake (see Cargo.toml), which costs CI most
+# of its time to build. Here they get 1, and the protocol crate keeps 3 through its
+# own entry in Cargo.toml.
+[profile.dev.package."*"]
+opt-level = 1

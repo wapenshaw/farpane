@@ -1,0 +1,78 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["vendor"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.dependencies]
+aes = "0.9"
+anyhow = "1"
+bytemuck = "1"
+clap = { version = "4.6", features = ["derive"] }
+crypto-bigint = { version = "0.7", default-features = false, features = ["alloc", "zeroize"] }
+fake-mac = { path = "crates/fake-mac" }
+farpane-canvas = { path = "crates/farpane-canvas" }
+farpane-media = { path = "crates/farpane-media" }
+farpane-protocol = { path = "crates/farpane-protocol" }
+farpane-session = { path = "crates/farpane-session" }
+flate2 = "1.1"
+gpui = "=0.3.0"
+gpui_platform = "=0.3.0"
+hmac = "0.13"
+image = { version = "0.25", default-features = false }
+png = "0.18"
+log = "0.4"
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+rand = "0.10"
+raw-window-handle = "0.6"
+# Checks the signature of an update. rustls brings it already.
+ring = { version = "0.17", default-features = false }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rsa = { version = "0.10", features = ["pkcs1v15"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.11"
+sha2 = "0.11"
+socket2 = "0.6"
+subtle = "2"
+thiserror = "2"
+# For updates. rustls with `ring`, and the certificates that the system trusts.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "platform-verifier"] }
+zeroize = { version = "1", features = ["derive"] }
+
+# GPUI 0.3.0 with two changes. Its content goes on the upper of a window's two
+# layers, which leaves the lower one for the Mac's picture. And soft shadows are
+# dithered, or they show rings.
+[patch.crates-io]
+gpui_renderer_d3d11 = { path = "vendor/gpui_renderer_d3d11" }
+
+# Unoptimised 4096-bit arithmetic and PBKDF2 make sign-in take many seconds.
+[profile.dev.package."*"]
+opt-level = 3
+
+# Cargo's wildcard excludes workspace crates. Standard decodes every DCT
+# tile here, and both TCP modes copy/convert pixels here on every update.
+[profile.dev.package.farpane-protocol]
+opt-level = 3
+
+# Smooth splits packed and interleaved hardware frames into planes in Rust.
+# Without optimization, even Intel's hardware decoder falls behind at 4K.
+[profile.dev.package.farpane-media]
+opt-level = 3
+
+# Gate G of the probe times what the Mac does right after connecting, and it
+# must not be late itself: it reads its page in the picture before it types.
+[profile.dev.package.farpane-session]
+opt-level = 3
+
+[profile.dev.package.farpane-probe]
+opt-level = 3
+
+# Where the picture is drawn as images, video's colors are worked out here.
+[profile.dev.package.farpane-canvas]
+opt-level = 3

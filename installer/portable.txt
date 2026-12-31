@@ -1,0 +1,5 @@
+While this file is here, Farpane keeps its Macs, log and statistics in the folder
+"data" beside it, apart from an installed Farpane. For a newer version, unpack its
+zip over this folder.
+
+Windows keeps the passwords, for you on this PC. Another PC asks for them again.

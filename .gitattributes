@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Upstream source, kept as published.
+vendor/** -whitespace
+*.hevc binary

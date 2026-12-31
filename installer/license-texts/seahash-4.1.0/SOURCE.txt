@@ -1,0 +1,1 @@
+The packaged revision, 94b632aeac099031c373599313d5b5f0acbbaec0 of https://gitlab.redox-os.org/redox-os/seahash, has no license file. This one was added to that repository later. It names no copyright holder. Cargo.toml names the authors ticki and Tom Almeida.

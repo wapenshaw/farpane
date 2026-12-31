@@ -1,0 +1,7 @@
+# Rust crates that farpane.exe links and whose license is not on the list in
+# licenses.ps1. Each line is a name and version, as in CRATES.txt, and gives the
+# reason in a comment. The maintainer adds a line only after reading the license.
+# MPL-2.0. Only the Linux program links it, unchanged, through GPUI (zed-font-kit, dirs,
+# dirs-sys). Its text and where its source is are in CRATES.txt. Accepted by the maintainer
+# on 28 December 2026.
+option-ext 0.2.0

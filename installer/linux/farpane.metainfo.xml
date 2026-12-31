@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What software centers show for the Flatpak. `flatpak.sh` puts in the version and the date.
+     The description is the maintainer's own words. -->
+<component type="desktop-application">
+  <id>dev.wapenshaw.farpane</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Farpane</name>
+  <summary>Control a Mac through its Screen Sharing</summary>
+  <developer id="dev.wapenshaw">
+    <name>wapenshaw</name>
+  </developer>
+  <description>
+    <p>Farpane is a native Linux app that lets you access and control your Mac remotely using Apple’s built-in Screen Sharing. Features various video modes, stereo audio, familiar keyboard shortcuts and seamless file transfers, all over an encrypted connection. Nothing to install on your Mac.</p>
+  </description>
+  <launchable type="desktop-id">dev.wapenshaw.farpane.desktop</launchable>
+  <url type="homepage">https://farpane.wapenshaw.dev</url>
+  <url type="bugtracker">https://github.com/wapenshaw/farpane/issues</url>
+  <url type="vcs-browser">https://github.com/wapenshaw/farpane</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

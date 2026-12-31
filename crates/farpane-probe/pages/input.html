@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Farpane Gate G</title>
+<!-- For Gate G. Each key and click that arrives lights a box of its own, which
+     the probe reads in the picture. The three colored squares say where the page
+     is, and the striped row that it is this page. The four boxes at the bottom
+     show an arrow, a text cursor, a hand and a resize pointer. The boxes empty
+     themselves 5 seconds after the last key or click. The layout is also in
+     src/gate_g/page.rs. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101010; }
+  body { user-select: none; -webkit-user-select: none; cursor: default; }
+  #board { position: fixed; left: 10vw; top: 20vh; width: 80vw; height: 60vh; }
+  #board div { position: absolute; transform: translate(-50%, -50%); background: #000; }
+  #board .lit { background: #fff; }
+  #moving { position: fixed; top: 5vh; left: 10vw; width: 6vh; height: 6vh; background: #808080; }
+</style>
+</head>
+<body>
+<div id="moving"></div>
+<div id="board"></div>
+<script>
+  const KEYS = "abcdefghijklmnopqrstuvwxyz0123456789,.-;";
+  const board = document.getElementById("board");
+  // Middle and size, in parts of the board.
+  function box(u, v, width, height, color) {
+    const element = document.createElement("div");
+    element.style.left = u * 100 + "%";
+    element.style.top = v * 100 + "%";
+    element.style.width = width * 100 + "%";
+    element.style.height = height * 100 + "%";
+    if (color) element.style.background = color;
+    board.appendChild(element);
+    return element;
+  }
+  box(0, 0, 0.03, 0.05, "#f0f");
+  box(1, 0, 0.03, 0.05, "#0ff");
+  box(0, 1, 0.03, 0.05, "#ff0");
+  [1, 0, 1, 1, 0, 0, 1, 0].forEach((white, i) => box(0.1 + i * 0.05, 0.08, 0.04, 0.05, white ? "#fff" : "#000"));
+  const focus = box(0.6, 0.08, 0.06, 0.05, "#f00");
+  const keys = [...KEYS].map((_, i) =>
+    box(0.05 + 0.9 * (i % 20 + 0.5) / 20, 0.18 + Math.floor(i / 20) * 0.07, 0.035, 0.05));
+  const clicks = [...KEYS].map((_, i) =>
+    box(0.05 + 0.9 * (i % 10 + 0.5) / 10, 0.38 + Math.floor(i / 10) * 0.09, 0.07, 0.07));
+  ["default", "text", "pointer", "ew-resize"].forEach((cursor, i) => {
+    box(0.05 + 0.9 * (i + 0.5) / 4, 0.84, 0.18, 0.16, "#404040").style.cursor = cursor;
+  });
+
+  let clearing;
+  function light(element) {
+    element.classList.add("lit");
+    clearTimeout(clearing);
+    clearing = setTimeout(() => {
+      for (const lit of board.querySelectorAll(".lit")) lit.classList.remove("lit");
+    }, 5000);
+  }
+  addEventListener("keydown", event => {
+    event.preventDefault();
+    const at = KEYS.indexOf(event.key.toLowerCase());
+    if (at >= 0) light(keys[at]);
+  });
+  addEventListener("mousedown", event => {
+    event.preventDefault();
+    const at = clicks.indexOf(event.target);
+    if (at >= 0) light(clicks[at]);
+  });
+  addEventListener("contextmenu", event => event.preventDefault());
+
+  setInterval(() => focus.style.background = document.hasFocus() ? "#0f0" : "#f00", 100);
+
+  // Something moves all the time, so that the video has pictures to send.
+  const moving = document.getElementById("moving");
+  requestAnimationFrame(function move(now) {
+    moving.style.transform = `translateX(${(now / 10) % 300}px)`;
+    requestAnimationFrame(move);
+  });
+</script>
+</body>
+</html>

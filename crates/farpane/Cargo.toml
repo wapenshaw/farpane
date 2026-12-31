@@ -1,0 +1,91 @@
+[package]
+name = "farpane"
+description = "Control a Mac from Windows over Apple Screen Sharing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-channel = "2.5"
+clap.workspace = true
+farpane-canvas.workspace = true
+farpane-session.workspace = true
+gpui.workspace = true
+gpui-base = "=1.1.0"
+gpui-component = "=1.1.0"
+gpui-kit-assets = "=1.1.0"
+gpui_platform.workspace = true
+# Pictures on the clipboard are converted with it. GPUI brings it already.
+image = { workspace = true, features = ["bmp", "jpeg", "png", "tiff"] }
+log.workspace = true
+png.workspace = true
+raw-window-handle.workspace = true
+rand.workspace = true
+ring.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ureq.workspace = true
+zeroize.workspace = true
+
+# One program for both: GPUI takes Wayland when the desktop offers it, and X11
+# otherwise.
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui_platform = { workspace = true, features = ["wayland", "x11"] }
+# To ask the desktop for its own shortcuts, over GPUI's Wayland connection. The
+# versions and features that GPUI uses.
+wayland-backend = { version = "0.3.17", features = ["client_system", "dlopen"] }
+wayland-client = "0.31.15"
+wayland-protocols = { version = "0.32.13", features = ["client", "unstable"] }
+# For the local time, which `std` does not tell, and how freed memory is kept.
+libc = "0.2"
+# For passwords, in the Secret Service. As GPUI enables it, so that there is one runtime.
+oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
+# To ask Avahi what is on the network. The version and runtime that `oo7` uses.
+zbus = { version = "6.8.0", default-features = false, features = ["default-rt"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Wdk_System_SystemServices",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_NetworkManagement_Dns",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Packaging_Appx",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Pipes",
+    "Win32_System_Kernel",
+    "Win32_System_LibraryLoader",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_Power",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# For tests of what talks to a service on the session bus, over a socket pair.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { version = "6.8.0", default-features = false, features = ["default-rt", "p2p"] }
+
+[dev-dependencies]
+fake-mac.workspace = true
+farpane-protocol.workspace = true
+gpui = { workspace = true, features = ["test-support"] }
+
+[build-dependencies]
+embed-resource = "3"

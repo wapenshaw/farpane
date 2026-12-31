@@ -1,0 +1,425 @@
+name: Release
+
+# release-please keeps a pull request open that has the next version and its changelog,
+# from the commits on main: `fix:` gives 1.0.1, `feat:` gives 1.1.0. Merging it tags the
+# commit and makes a draft of the release. The jobs below build all files, sign those for
+# Windows, put them into the draft, check that they belong together, and publish it. So a
+# release is never to be seen without its files.
+#
+# A run by hand builds everything and releases nothing. With the tag of a draft it builds the
+# files of that draft again, and publishes it.
+#
+# A run by hand with "test" ticked, from any branch, publishes a test build: files that are
+# not signed, on a pre-release with the tag test-<number of the run>. It uses no secret and
+# has no update feed, and GitHub never takes a pre-release for the latest release. So
+# installed copies, the website, winget and the Microsoft Store do not see it.
+#
+# In a private copy of the repository, a push does nothing here.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Draft whose files are to be built again (vX.Y.Z). Empty only builds"
+        required: false
+      test:
+        description: "Publish a test build of this branch as a pre-release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    name: Version
+    if: github.event_name == 'push' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  plan:
+    name: What to build
+    needs: version
+    # A run by hand skips the job above, which would skip this one too.
+    if: ${{ !cancelled() && (needs.version.outputs.created == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      feed: ${{ steps.plan.outputs.feed }}
+      from: ${{ steps.plan.outputs.from }}
+    env:
+      TAG: ${{ needs.version.outputs.tag || inputs.tag }}
+      TEST: ${{ inputs.test }}
+      PRIVATE: ${{ github.event.repository.private }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG || github.sha }}
+      - id: plan
+        run: |
+          feed='' from=''
+          if [ -n "$TAG" ]; then
+            [ "$TEST" != true ] || { echo "::error::Give a tag or tick test, not both"; exit 1; }
+            version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+            [ "v$version" = "$TAG" ] || { echo "::error::$TAG is not version $version"; exit 1; }
+          fi
+          # Only a public release has a feed that Farpane can ask without an account. A test
+          # build asks it too, and so is offered the next release.
+          releases=https://github.com/$GITHUB_REPOSITORY/releases
+          if [ "$PRIVATE" != true ] && { [ -n "$TAG" ] || [ "$TEST" = true ]; }; then
+            feed=$releases/latest/download/feed.json
+            [ -z "$TAG" ] || from=$releases/download/$TAG
+          fi
+          printf '%s\n' "tag=$TAG" "feed=$feed" "from=$from" | tee -a "$GITHUB_OUTPUT"
+
+  # FFmpeg's DLLs, which are built in a Linux container.
+  ffmpeg:
+    name: FFmpeg for Windows
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.tag || github.sha }}
+      - id: built
+        uses: actions/cache@v6
+        with:
+          path: target/windows-ffmpeg
+          key: windows-ffmpeg-${{ hashFiles('installer/linux/ffmpeg.sh', 'installer/windows/ffmpeg.sh') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          image=$(sed -n 's/^IMAGE=//p' installer/linux/ffmpeg.sh)
+          mkdir -p target/windows-ffmpeg
+          docker run --rm -e JOBS="$(nproc)" -v "$PWD/installer:/installer:ro" \
+            -v "$PWD/target/windows-ffmpeg:/out" "$image" bash /installer/windows/ffmpeg.sh
+          # The container wrote them as root.
+          docker run --rm -v "$PWD/target:/target" "$image" chown -R "$(id -u):$(id -g)" /target
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-ffmpeg
+          path: target/windows-ffmpeg
+          retention-days: 1
+
+  windows:
+    name: Windows files
+    needs: [plan, ffmpeg]
+    if: ${{ !cancelled() && needs.ffmpeg.result == 'success' }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    # It has what signs in to the certificate, and only main can use it. A test build comes
+    # from any branch and is not signed, so it gets none.
+    environment: ${{ !inputs.test && 'windows-signing' || '' }}
+    # The last two let the job say, signed by GitHub, that it built these files.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      CERTIFICATE: ${{ !inputs.test && vars.CERTUM_CERT_SHA1 || '' }}
+      INNO_VERSION: 7.1.1
+      INNO_SHA256: 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
+    steps:
+      - name: A release is signed
+        if: env.TAG != '' && env.CERTIFICATE == ''
+        run: throw "CERTUM_CERT_SHA1 is not set in the environment windows-signing. See docs/BUILDING.md."
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG || github.sha }}
+      # The same one as for Linux.
+      - name: Install Rust
+        shell: bash
+        run: |
+          rust=$(sed -n 's/^RUST=//p' installer/linux/build.sh)
+          rustup toolchain install "$rust" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$rust" >> "$GITHUB_ENV"
+      # This workflow never runs for a pull request, and only main saves. So nothing that is
+      # not on main yet can get into a release this way.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-ffmpeg
+          path: target/windows-ffmpeg
+      - name: Install Inno Setup
+        run: |
+          $setup = "$env:RUNNER_TEMP\innosetup.exe"
+          $release = "is-$($env:INNO_VERSION -replace '\.', '_')"
+          Invoke-WebRequest "https://github.com/jrsoftware/issrc/releases/download/$release/innosetup-$env:INNO_VERSION-x64.exe" -OutFile $setup -MaximumRetryCount 3 -RetryIntervalSec 10
+          if ((Get-FileHash $setup).Hash -ne $env:INNO_SHA256) { throw "Inno Setup is not the expected file." }
+          $install = Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /ALLUSERS" -Wait -PassThru
+          if ($install.ExitCode) { throw "Installing Inno Setup ended with $($install.ExitCode)." }
+      # Before the sign-in, so that no crate's build script runs while files can be signed.
+      - name: Compile Farpane
+        env:
+          FARPANE_UPDATE_FEED: ${{ needs.plan.outputs.feed }}
+          FARPANE_TEST_BUILD: ${{ inputs.test && github.run_number || '' }}
+        run: |
+          # The cache may have files of an earlier version.
+          if (Test-Path target\installer) { Remove-Item -Recurse -Force target\installer }
+          installer\build.ps1 -Compile
+      - name: Sign in to the certificate
+        if: env.CERTIFICATE != ''
+        env:
+          CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
+          CERTUM_OTP_URI: ${{ secrets.CERTUM_OTP_URI }}
+        run: installer\sign-in.ps1 -Certificate $env:CERTIFICATE
+      - name: Make the installer and the portable zip
+        env:
+          FARPANE_UPDATE_FEED: ${{ needs.plan.outputs.feed }}
+          FROM: ${{ needs.plan.outputs.from }}
+        run: |
+          $options = @{ Compiled = $true }
+          if ($env:FROM) { $options.DownloadFrom = $env:FROM }
+          if ($env:CERTIFICATE) {
+            $options.Certificate = $env:CERTIFICATE
+            $options.TimeServer = "http://time.certum.pl"
+          }
+          installer\build.ps1 @options
+      - name: Sign out
+        if: always() && env.CERTIFICATE != ''
+        run: installer\sign-in.ps1 -End
+      # Not signed, as the Store does that, and so not on the release page.
+      - name: Make the package for the Microsoft Store
+        if: ${{ !inputs.test }}
+        run: installer\store.ps1
+      - uses: actions/attest-build-provenance@v4
+        if: ${{ !github.event.repository.private }}
+        with:
+          subject-path: target/installer/Farpane-*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: |
+            target/installer/Farpane-*.exe
+            target/installer/Farpane-*.zip
+            target/installer/feed-windows-x86_64.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.test }}
+        with:
+          name: microsoft-store
+          path: target/installer/Farpane-*.msix
+
+  linux:
+    name: Linux files
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    # The build runs in a container.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.tag || github.sha }}
+      - uses: actions/cache@v6
+        with:
+          path: target/linux-ffmpeg
+          key: linux-ffmpeg-${{ hashFiles('installer/linux/ffmpeg.sh') }}
+      - name: Build the AppImage, .deb, .rpm and .flatpak
+        env:
+          FARPANE_UPDATE_FEED: ${{ needs.plan.outputs.feed }}
+          FARPANE_TEST_BUILD: ${{ inputs.test && github.run_number || '' }}
+          FROM: ${{ needs.plan.outputs.from }}
+        run: |
+          image=$(sed -n 's/^IMAGE=//p' installer/linux/ffmpeg.sh)
+          options=()
+          [ -z "$FROM" ] || options=(-DownloadFrom "$FROM")
+          mkdir -p target/linux-ffmpeg target/linux-appimage
+          docker run --rm -e JOBS="$(nproc)" -e FARPANE_UPDATE_FEED -e FARPANE_TEST_BUILD -v "$PWD:/src:ro" \
+            -v "$PWD/target/linux-ffmpeg:/out" -v "$PWD/target/linux-appimage:/appimage" \
+            "$image" bash /src/installer/linux/build.sh "${options[@]}"
+          # The container wrote them as root.
+          docker run --rm -v "$PWD/target:/target" "$image" chown -R "$(id -u):$(id -g)" /target
+      # The scripted Mac that the packages are tried against.
+      - name: Build fake-mac
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable build --release --locked -p fake-mac
+      # Each on a bare system, so that a package which asks for too little fails here.
+      - name: Install the packages and start Farpane
+        run: bash installer/linux/try-packages.sh target/linux-appimage target/release/fake-mac
+      - uses: actions/attest-build-provenance@v4
+        if: ${{ !github.event.repository.private }}
+        with:
+          subject-path: target/linux-appimage/Farpane-*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: |
+            target/linux-appimage/Farpane-*
+            target/linux-appimage/feed-linux-x86_64.json
+
+  # The names of the files say which build they are, so that nobody takes one for the
+  # release that it is based on.
+  publish-test:
+    name: Publish the test build
+    needs: [plan, windows, linux]
+    if: ${{ !cancelled() && inputs.test && needs.windows.result == 'success' && needs.linux.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: test-${{ github.run_number }}
+      BRANCH: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "{windows,linux}"
+          path: files
+          merge-multiple: true
+      - working-directory: files
+        run: |
+          setup=(Farpane-*-x64.exe)
+          version=${setup[0]#Farpane-}
+          version=${version%-x64.exe}
+          for file in *; do mv -- "$file" "${file/-$version-/-$version-$TAG-}"; done
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          cat > ../notes.md <<EOF
+          For trying one change, not a release. Built from \`$BRANCH\` at $GITHUB_SHA, based on Farpane $version.
+
+          - Installing it replaces an installed Farpane $version and keeps its Macs, settings and passwords. To go back, install the [latest release](https://github.com/$GITHUB_REPOSITORY/releases/latest) over it.
+          - The files are not signed, so Windows warns about them.
+          - Farpane offers the next release as an update, which may not have this change yet.
+          EOF
+          gh release create --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Test build ${TAG#test-} ($BRANCH)" --notes-file ../notes.md -- "$TAG" *
+
+  publish:
+    name: Publish
+    needs: [version, plan, windows, linux]
+    if: ${{ !cancelled() && needs.plan.outputs.tag != '' && needs.windows.result == 'success' && needs.linux.result == 'success' }}
+    runs-on: ubuntu-latest
+    # It has the key that updates are signed with, for the branch main only.
+    environment: update-signing
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "{windows,linux}"
+          path: target/release-files
+          merge-multiple: true
+      - name: Put the release together
+        shell: pwsh
+        env:
+          FARPANE_UPDATE_KEY: ${{ secrets.FARPANE_UPDATE_KEY }}
+        run: installer/release.ps1 $env:TAG -Folder target/release-files
+      - name: Check it, and publish it
+        shell: pwsh
+        run: installer/check-release.ps1 $env:TAG -Publish
+
+  # Opens the pull request that adds this release to winget (microsoft/winget-pkgs) as
+  # Wapenshaw.Farpane, from the maintainer's fork. komac takes the manifests of the last
+  # version there, so the first one is made by hand (docs/BUILDING.md). It needs
+  # WINGET_TOKEN, a classic token with the scope public_repo, and does nothing without it.
+  winget:
+    name: winget
+    needs: [version, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.version.outputs.created == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+      KOMAC_VERSION: 2.17.1
+      KOMAC_SHA256: e694e79cd451afabf47bead66ed34586fef4814f7b94e4b61a098f419978d5d7
+    steps:
+      - if: env.GITHUB_TOKEN != ''
+        run: |
+          archive=komac-$KOMAC_VERSION-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSLO "https://github.com/russellbanks/Komac/releases/download/v$KOMAC_VERSION/$archive"
+          echo "$KOMAC_SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" komac
+          releases=https://github.com/$GITHUB_REPOSITORY/releases
+          ./komac update Wapenshaw.Farpane --version "${TAG#v}" \
+            --urls "$releases/download/$TAG/Farpane-${TAG#v}-x64.exe" \
+            --release-notes-url "$releases/tag/$TAG" --submit
+
+  # Sends the package to the Microsoft Store: uploads it as a draft, fills in "What's new"
+  # from the changelog, and submits it. The first one is submitted by hand. It needs the four
+  # PARTNER_CENTER_ secrets (docs/MICROSOFT_STORE.md), and does nothing without them.
+  store:
+    name: Microsoft Store
+    needs: [version, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.version.outputs.created == 'true' }}
+    runs-on: windows-latest
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PRODUCT: 9P5Q2HLBWB6S
+      TENANT: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+      SELLER: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+      CLIENT: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+    steps:
+      - uses: actions/download-artifact@v8
+        if: env.CLIENT_SECRET != ''
+        with:
+          name: microsoft-store
+          path: msix
+      - uses: microsoft/microsoft-store-apppublisher@v1.4
+        if: env.CLIENT_SECRET != ''
+      # `msstore publish` replaces a draft that is there with a copy of what was submitted
+      # last, so it comes first, and the changelog goes into the new draft. The Store shows
+      # plain text of up to 1500 characters.
+      - if: env.CLIENT_SECRET != ''
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          msstore reconfigure --tenantId $env:TENANT --sellerId $env:SELLER --clientId $env:CLIENT --clientSecret $env:CLIENT_SECRET
+          msstore publish (Get-Item msix\*.msix).FullName -id $env:PRODUCT --noCommit
+          $body = gh release view $env:TAG --json body --jq .body
+          $notes = ($body | Where-Object { $_ -and $_ -notmatch '^## ' } | ForEach-Object {
+            $_ -replace '^### ' -replace '^\* (\*\*[^*]+:\*\* )?', '- ' -replace ' \(\[[^\]]+\]\([^)]*\)\).*$'
+          }) -join "`n"
+          if ($notes.Length -gt 1500) { $notes = $notes.Substring(0, 1500) }
+          $submission = msstore submission get $env:PRODUCT | ConvertFrom-Json
+          foreach ($listing in $submission.Listings.PSObject.Properties.Value) {
+            $listing.BaseListing.ReleaseNotes = $notes
+          }
+          msstore submission update $env:PRODUCT ($submission | ConvertTo-Json -Depth 100 -Compress)
+          msstore submission publish $env:PRODUCT
+
+  site:
+    name: Website
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    uses: ./.github/workflows/site.yml
+    with:
+      deploy: true
+    permissions:
+      contents: read
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

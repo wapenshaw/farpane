@@ -1,0 +1,42 @@
+---
+import Text from "../layouts/Text.astro";
+import { files } from "../lib/release";
+---
+<Text
+  title="Control a Mac from Linux (AppImage, deb, rpm, Flatpak) - Farpane"
+  heading="Farpane for Linux"
+  description="Install Farpane on Debian, Ubuntu, Linux Mint, Pop!_OS or Fedora to see and use your Mac in a window. It runs on Wayland and X11."
+  path="/linux"
+>
+<p>Farpane runs on 64-bit Linux, on Wayland and on X11. It is younger than the Windows version, so expect a few rough edges.</p>
+
+<h2>Install it</h2>
+<h3>Debian 13, Ubuntu 26.04, Linux Mint 27, Pop!_OS 26.04</h3>
+<p>Download <a href={files.deb.url}>{files.deb.name}</a>, and in its folder run:</p>
+<pre><code>sudo apt install ./{files.deb.name}</code></pre>
+<h3>Fedora 45</h3>
+<p>Download <a href={files.rpm.url}>{files.rpm.name}</a>, and in its folder run:</p>
+<pre><code>sudo dnf install ./{files.rpm.name}</code></pre>
+<h3>Any of these, without installing</h3>
+<p>Download <a href={files.appImage.url}>{files.appImage.name}</a>, make it executable and open it:</p>
+<pre><code>chmod +x {files.appImage.name}
+./{files.appImage.name}</code></pre>
+<h3>Any system with Flatpak</h3>
+<p>Download <a href={files.flatpak.url}>{files.flatpak.name}</a>, and in its folder run this. Flatpak fetches what it needs from Flathub.</p>
+<pre><code>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user ./{files.flatpak.name}</code></pre>
+
+<h2>New versions</h2>
+<p>Farpane tells you about a new version. The AppImage then updates itself when you say so. For the others, install the new file in the same way, as your system's own updates do not include Farpane.</p>
+
+<h2>What is different from Windows</h2>
+<ul>
+<li>Smooth video keeps up to about 1920 × 1080. It uses an NVIDIA or Intel graphics card, or the processor.</li>
+<li>Pictures on the clipboard only go to the Mac. Text goes both ways.</li>
+<li>On Wayland, the desktop can keep the Super key and Alt+Tab for itself. On X11 it always does. <b>Press on the Mac</b> sends the Mac's own shortcuts.</li>
+<li>There is no button to keep the window on top.</li>
+<li>Passwords are kept in your keyring. Without one, you type the password each time.</li>
+</ul>
+
+<p>Next, <a href="/guide#get-your-mac-ready">get your Mac ready</a>.</p>
+</Text>

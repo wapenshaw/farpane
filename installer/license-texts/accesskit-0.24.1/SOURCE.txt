@@ -1,0 +1,1 @@
+These files are from the root of https://github.com/AccessKit/accesskit at a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969, the revision that the package was made from.

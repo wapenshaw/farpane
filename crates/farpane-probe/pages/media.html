@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Farpane Gate D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #202020; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hint {
+    position: fixed; inset: 40% 20% auto; padding: 24px; text-align: center;
+    font: 24px system-ui; color: #fff; background: #005a9e; border-radius: 12px;
+  }
+</style>
+<canvas id="screen"></canvas>
+<div id="hint">Make this window full screen, then click here once to start the test sound.</div>
+<script>
+  // Drawn in the display's own pixels, so single-pixel colour detail survives
+  // unless the video format drops it.
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const FLAT = ['#ff0000', '#00ff00', '#0000ff', '#00ffff', '#ff00ff', '#ffff00', '#ffffff', '#808080'];
+  let width, height, frame = 0, text;
+
+  function pattern(kind) {
+    const tile = new OffscreenCanvas(2, 2);
+    const t = tile.getContext('2d');
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
+      const odd = kind === 'columns' ? x : kind === 'rows' ? y : (x + y) % 2;
+      t.fillStyle = odd ? '#0000ff' : '#ff0000';
+      t.fillRect(x, y, 1, 1);
+    }
+    return ctx.createPattern(tile, 'repeat');
+  }
+
+  // Top half: still. Colours, a grey ramp, then red and blue single pixels.
+  function drawStill() {
+    ctx.fillStyle = '#202020';
+    ctx.fillRect(0, 0, width, height);
+    const row = Math.floor(height / 6), column = Math.floor(width / 8);
+    FLAT.forEach((colour, i) => {
+      ctx.fillStyle = colour;
+      ctx.fillRect(i * column, 0, column, row);
+    });
+    for (let i = 0; i < 256; i++) {
+      const x = Math.floor(i * width / 256);
+      ctx.fillStyle = `rgb(${i},${i},${i})`;
+      ctx.fillRect(x, row, Math.ceil(width / 256) + 1, row);
+    }
+    const third = Math.floor(width / 3);
+    ['columns', 'rows', 'checks'].forEach((kind, i) => {
+      ctx.fillStyle = pattern(kind);
+      ctx.fillRect(i * third, 2 * row, third, row);
+    });
+    text = new OffscreenCanvas(width, height);
+    const t = text.getContext('2d', { alpha: false });
+    t.fillStyle = '#ffffff';
+    t.fillRect(0, 0, width, height);
+    t.font = '26px Menlo, monospace';
+    const words = 'let frame = decode(packet, session, &mut picture); // red blue green'.split(' ');
+    for (let y = 30, n = 0; y < height; y += 34) {
+      t.fillStyle = ['#202020', '#c00000', '#0000c0', '#007000'][n++ % 4];
+      let line = '';
+      while (line.length < width / 14) line += words[(line.length * 7 + n * 5) % words.length] + ' ';
+      t.fillText(line, 20, y);
+    }
+  }
+
+  function resize() {
+    width = canvas.width = Math.round(innerWidth * devicePixelRatio);
+    height = canvas.height = Math.round(innerHeight * devicePixelRatio);
+    drawStill();
+  }
+
+  // Bottom half: text that scrolls every frame, and the frame number as 16
+  // black or white squares.
+  function draw() {
+    const top = Math.floor(height / 6) * 3, bottom = height - top;
+    const offset = frame * 6 % (height - bottom);
+    ctx.drawImage(text, 0, offset, width, bottom, 0, top, width, bottom);
+    for (let bit = 0; bit < 16; bit++) {
+      ctx.fillStyle = frame >> bit & 1 ? '#ffffff' : '#000000';
+      ctx.fillRect(64 + bit * 64, height - 128, 64, 64);
+    }
+    frame = frame + 1 & 0xffff;
+    requestAnimationFrame(draw);
+  }
+
+  // Left ear 440 Hz, right ear 1000 Hz, so swapped or mixed channels show.
+  document.body.addEventListener('click', () => {
+    const audio = new AudioContext({ sampleRate: 48000 });
+    const merge = new ChannelMergerNode(audio, { numberOfInputs: 2 });
+    [440, 1000].forEach((frequency, channel) => {
+      const tone = new OscillatorNode(audio, { frequency });
+      tone.connect(new GainNode(audio, { gain: 0.1 })).connect(merge, 0, channel);
+      tone.start();
+    });
+    merge.connect(audio.destination);
+    document.getElementById('hint').remove();
+  }, { once: true });
+
+  addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(draw);
+</script>
+</html>

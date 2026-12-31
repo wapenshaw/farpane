@@ -1,0 +1,118 @@
+---
+import { Image } from "astro:assets";
+import settings from "../../../docs/images/settings-light.webp";
+import virtual from "../../../docs/images/virtual-screen.webp";
+import Page from "../layouts/Page.astro";
+
+interface Feature {
+  name: string;
+  text: string;
+  /** What is different on Linux. */
+  linux?: string;
+}
+interface Group {
+  id: string;
+  heading: string;
+  features: Feature[];
+  picture?: ImageMetadata;
+  alt?: string;
+}
+const groups: Group[] = [
+  {
+    id: "picture",
+    heading: "Picture and sound",
+    features: [
+      { name: "Smooth video", text: "Up to 60 pictures a second at 4K, with a good graphics card.", linux: "keeps up to about 1920 × 1080." },
+      { name: "Automatic quality", text: "Farpane picks what works best with your Mac and network. You can also choose yourself." },
+      { name: "Exact picture", text: "Every pixel as it is on the Mac, for work with colors. It needs a fast network." },
+      { name: "The Mac's sound", text: "It plays on your PC, in every quality. One click mutes it." },
+      { name: "Slow networks", text: "The Mac sends less when the connection gets slow, and you can set a limit of 30 or 10 Mbit/s." },
+      { name: "Zoom", text: "Fit the Mac to the window, show its actual size, or choose from 50% to 200%." },
+    ],
+  },
+  {
+    id: "screens",
+    heading: "Screens and windows",
+    features: [
+      { name: "All monitors", text: "See any monitor of the Mac, and switch while you are connected." },
+      { name: "Virtual screen", text: "A screen that exists only for you, from 1280 × 720 to 3840 × 2160, or one that follows the size of your window. The Mac's own monitors are off meanwhile." },
+      { name: "Several Macs", text: "Each Mac opens in its own window, and comes back at the size you left it." },
+      { name: "Full screen", text: "The bar moves out of the way after four seconds. Ctrl+Alt+Enter switches full screen on and off." },
+      { name: "Always on top", text: "Keeps the Mac's window above all others.", linux: "not available." },
+      { name: "Taskbar list", text: "A right-click on Farpane in the taskbar lists your Macs, and a click connects.", linux: "not available." },
+    ],
+    picture: virtual,
+    alt: "A virtual screen of 1920 by 1080 is chosen beside the two monitors of the Mac.",
+  },
+  {
+    id: "keyboard",
+    heading: "Keyboard, mouse and touchpad",
+    features: [
+      { name: "The shortcuts you know", text: "Ctrl+C, X, V, A, Z, Y, F and S do on the Mac what they do on your PC." },
+      { name: "Mac-like keys", text: "If you prefer, Ctrl, Option and Command work as on a Mac's own keyboard." },
+      { name: "Windows key and Alt+Tab", text: "They go to the Mac in full screen, always or never, as you choose.", linux: "the desktop can keep them for itself." },
+      { name: "The Mac's own shortcuts", text: "Mission Control, Spotlight, Force Quit, Lock Screen and Command+Tab are in a menu." },
+      { name: "All languages", text: "Accents, other keyboard layouts and input methods work." },
+      { name: "Touchpad", text: "Smooth scrolling in both directions, and pinch to zoom. The speed and direction can be changed." },
+    ],
+  },
+  {
+    id: "files",
+    heading: "Files and clipboard",
+    features: [
+      { name: "Files to the Mac", text: "Drag files and folders onto the picture, into the folder on the Mac where you want them." },
+      { name: "Files from the Mac", text: "Drag them out of the window. They land in your Downloads folder, and nothing is overwritten." },
+      { name: "Text", text: "Copy on one computer and paste on the other. You turn on each direction yourself." },
+      { name: "Pictures", text: "Copied pictures and screenshots go across too, with a switch of their own.", linux: "only to the Mac." },
+      { name: "Type the clipboard", text: "Types copied text key by key, for places on the Mac where you cannot paste." },
+      { name: "Screenshot", text: "One click saves a picture of the Mac on your PC." },
+    ],
+  },
+  {
+    id: "connecting",
+    heading: "Connecting",
+    features: [
+      { name: "Nothing to install on the Mac", text: "Farpane uses the Screen Sharing that is built into macOS." },
+      { name: "Find Macs", text: "Lists the Macs on your network that share their screen." },
+      { name: "Settings for each Mac", text: "Farpane remembers them, so the next time one click connects you." },
+      { name: "Lost connection", text: "Farpane connects again by itself, with the same screen and zoom." },
+      { name: "Check connection", text: "Shows which step fails, without signing in." },
+      { name: "Statistics", text: "Ctrl+Alt+I shows the delay, the pictures a second and the data." },
+    ],
+    picture: settings,
+    alt: "The settings of a Mac on one page: sign-in, picture and sound, connection, keyboard and mouse.",
+  },
+  {
+    id: "privacy",
+    heading: "Security and privacy",
+    features: [
+      { name: "Encrypted", text: "Every session is encrypted, straight from one computer to the other." },
+      { name: "Your password", text: "It is never sent to the Mac. Farpane signs in only if the Mac proves that it knows your account." },
+      { name: "Saved passwords", text: "Kept only if you ask, in Windows Credential Manager.", linux: "in your keyring." },
+      { name: "Secret copies", text: "What a password manager marks as secret is left out of the shared clipboard.", linux: "only for copies from the Mac." },
+      { name: "View only", text: "Watch the Mac without sending a click or a key." },
+      { name: "Lock when disconnecting", text: "Locks the Mac when you leave, if you turn it on." },
+      { name: "No account, no tracking", text: "Farpane collects nothing about you, and its log stays on your computer." },
+      { name: "Open source", text: "Free under the MIT license, so anyone can read the code." },
+    ],
+  },
+];
+---
+<Page
+  title="Features of Farpane: a Mac on your Windows or Linux PC"
+  description="All that Farpane does: smooth video and sound, virtual screens, files and clipboard, Windows shortcuts on the Mac, and encrypted sessions."
+  path="/features"
+>
+<main class="features">
+<h1>Features</h1>
+<nav class="contents" aria-label="On this page">{groups.map(({ id, heading }) => <a href={`#${id}`}>{heading}</a>)}</nav>
+{groups.map(({ id, heading, features, picture, alt }) => (
+<section id={id}>
+<h2>{heading}</h2>
+<dl>{features.map(({ name, text, linux }) => <div><dt>{name}</dt><dd>{text}{linux && <span>On Linux: {linux}</span>}</dd></div>)}</dl>
+{picture && alt && <Image src={picture} alt={alt} quality={90} widths={[720, 1080, picture.width]} sizes="(min-width: 1100px) 1000px, 92vw" />}
+</section>
+))}
+<p>Then <a href="/#download">download Farpane</a>, or read the <a href="/guide">guide</a>.</p>
+</main>
+</Page>

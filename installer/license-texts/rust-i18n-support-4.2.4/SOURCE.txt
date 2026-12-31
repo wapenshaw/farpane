@@ -1,0 +1,1 @@
+These files are from the root of https://github.com/longbridge/rust-i18n at 5f3ea5ba03395f2f2908e3587e01788cfdfd3555, the revision that the package was made from.

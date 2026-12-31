@@ -1,0 +1,33 @@
+#!/bin/sh
+# Starts Farpane from inside its AppImage.
+#
+# A default installation may lack libxkbcommon-x11, for the keyboard. The
+# system's own is used where it is there. Only where it is missing, the program
+# is started from a place that has a copy of it (see build.sh). Nothing is added
+# to the environment.
+here=$(dirname "$(readlink -f "$0")")
+fallback=$here/usr/lib/farpane-fallback
+
+# The dynamic loader itself says what it would find. Its path is fixed by the
+# x86-64 ABI, so this needs no ldconfig or ldd. It stops at the first library
+# that it cannot find, and names it. Without an answer the system's libraries are
+# relied on.
+loader=/lib64/ld-linux-x86-64.so.2
+# Whether the program $1 is missing the library $2.
+lacks() {
+    case $(LC_ALL=C "$loader" --list "$1" 2>&1) in
+        *"$2: cannot open"* | *"$2 => not found"*) return 0 ;;
+    esac
+    return 1
+}
+
+program=$here/usr/bin
+if [ -x "$loader" ] && lacks "$program/farpane" libxkbcommon-x11.so.0; then
+    program=$fallback/run-no-xkb
+    # What it needs itself, which the loader only says once it has it.
+    if lacks "$program/farpane" libxcb-xkb.so.1; then
+        program=$fallback/run-no-xkb-xcb
+    fi
+fi
+
+exec "$program/farpane" "$@"

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Farpane
+Comment=Control a Mac through its Screen Sharing
+Exec=farpane %u
+Icon=farpane
+Terminal=false
+Categories=Network;RemoteAccess;
+MimeType=x-scheme-handler/farpane;
+StartupWMClass=farpane

@@ -1,0 +1,21 @@
+---
+// A page that is read from top to bottom, such as the guide.
+import Page from "./Page.astro";
+
+interface Props {
+  title: string;
+  heading: string;
+  description: string;
+  path: string;
+  /** What is on the page, for a long one. */
+  contents?: { slug: string; text: string }[];
+}
+const { title, heading, description, path, contents } = Astro.props;
+---
+<Page title={title} description={description} path={path}>
+<main class="reading">
+<h1>{heading}</h1>
+{contents && <nav class="contents" aria-label="On this page">{contents.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}</nav>}
+<slot />
+</main>
+</Page>

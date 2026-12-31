@@ -1,0 +1,16 @@
+---
+import type { MarkdownInstance } from "astro";
+import Text from "../layouts/Text.astro";
+import { html } from "../lib/document";
+import { repo } from "../lib/release";
+// release-please writes it with the first release.
+const [log] = Object.values(import.meta.glob<MarkdownInstance<object>>("../../../CHANGELOG.md", { eager: true }));
+---
+<Text
+  title="Changelog - Farpane"
+  heading="Changelog"
+  description="What is new and what was fixed in each version of Farpane."
+  path="/changelog"
+>
+{log ? <Fragment set:html={await html(log)} /> : <p>There is no release yet. They will be on <a href={`${repo}/releases`}>GitHub</a>.</p>}
+</Text>

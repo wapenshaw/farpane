@@ -1,0 +1,51 @@
+name: How it runs on your setup
+description: Tell us how Farpane does with your Mac, your PC and your graphics card, good or bad.
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Farpane was tested on only a few computers, so "it all works" helps too. Reports about macOS 15 and 26, AMD graphics cards and laptops are the most useful. Issues are public, so please leave out addresses and names.
+  - type: input
+    id: mac
+    attributes:
+      label: Mac and macOS version
+      placeholder: Mac mini M2, macOS 26.1
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: PC, with its system and graphics card
+      placeholder: Fedora 45 with GNOME, Radeon RX 7600
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Farpane version
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked
+      description: Leave out what you didn't try.
+      options:
+        - label: Connecting
+        - label: Smooth
+        - label: Standard
+        - label: Exact
+        - label: Sound
+        - label: A virtual screen
+        - label: Copy and paste
+        - label: Dragging files
+  - type: textarea
+    id: not
+    attributes:
+      label: What didn't work, or looked wrong
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Only if something went wrong. In Farpane's settings, choose **Save to a file…** beside **Diagnostics** and drag the file in here. Look through it before you attach it.

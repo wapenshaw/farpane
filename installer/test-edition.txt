@@ -1,0 +1,3 @@
+This is Farpane Test, for trying out the installer beside a real Farpane.
+While this file is here, Farpane keeps its Macs, log and passwords apart from
+the usual ones, however it is started.

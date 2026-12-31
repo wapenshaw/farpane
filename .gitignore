@@ -1,0 +1,10 @@
+/target
+/probe-output
+
+# What only the maintainer needs: the video project, and pictures for GitHub's settings.
+/private/
+/video/
+
+# SpannerCG's index and settings.
+.spannercg/
+/spannercg.json

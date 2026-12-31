@@ -1,0 +1,95 @@
+name: Site
+
+# Builds farpane.wapenshaw.dev (site/) and deploys it to Cloudflare as a static-assets Worker.
+# release.yml calls it once a release is out, so that the page never offers files that are not
+# there. A change to site/ on main is only built, to find mistakes. It goes live with the next
+# release, or with a run by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/GUIDE.md"
+      - "docs/PRIVACY.md"
+      - "docs/images/**"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy the page. Without it, only build"
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      deploy:
+        type: boolean
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy farpane.wapenshaw.dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    # One deploy at a time; a newer one waits rather than cancelling a deploy halfway.
+    concurrency:
+      group: site-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - run: npm ci
+
+      # The page links to the files of the latest release, so there has to be one. A push has no
+      # inputs, and takes the version in Cargo.toml.
+      - name: Find the latest release
+        if: inputs.deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$(gh release view --json tagName --jq .tagName)"
+          echo "FARPANE_TAG=$tag" >> "$GITHUB_ENV"
+
+      - run: npm run build
+
+      - name: Deploy
+        if: inputs.deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy
+
+      # The page links to files named after their content, so the live page has to name this
+      # build's stylesheet. A deploy takes a moment to reach every Cloudflare location.
+      - name: Check the live page
+        if: inputs.deploy
+        run: |
+          style="$(grep -o '/_astro/[^"]*\.css' dist/index.html | head -1)"
+          for attempt in $(seq 1 12); do
+            if curl -fsS https://farpane.wapenshaw.dev/ | grep -qF "$style"; then
+              echo "farpane.wapenshaw.dev shows this build"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::farpane.wapenshaw.dev does not show this build"
+          exit 1

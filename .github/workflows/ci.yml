@@ -1,0 +1,178 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # FFmpeg's libraries for both systems, as the installer and the AppImage carry them,
+  # built by the scripts that build those. They are built again only when a script
+  # changes, which is also where the pinned sources are.
+  ffmpeg:
+    name: FFmpeg
+    # The builds run in a Linux container, also the one for Windows.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - id: built
+        uses: actions/cache@v6
+        with:
+          path: ffmpeg-built
+          key: ffmpeg-${{ hashFiles('installer/linux/ffmpeg.sh', 'installer/windows/ffmpeg.sh') }}
+      - name: Build FFmpeg for Linux and Windows
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          image=$(sed -n 's/^IMAGE=//p' installer/linux/ffmpeg.sh)
+          jobs=$(nproc)
+          out="$RUNNER_TEMP/ffmpeg-out"
+          mkdir -p "$out/linux" "$out/windows" ffmpeg-built
+          docker run --rm -e JOBS="$jobs" -v "$PWD/installer/linux:/script:ro" \
+            -v "$out/linux:/out" "$image" bash /script/ffmpeg.sh
+          docker run --rm -e JOBS="$jobs" -v "$PWD/installer:/installer:ro" \
+            -v "$out/windows:/out" "$image" bash /installer/windows/ffmpeg.sh
+          # The container wrote them as root.
+          docker run --rm -v "$out:/out" "$image" chown -R "$(id -u):$(id -g)" /out
+          cp -r "$out/linux/ffmpeg" ffmpeg-built/Linux
+          cp -r "$out/windows/ffmpeg" ffmpeg-built/Windows
+          rm -rf "$out"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-Linux
+          path: ffmpeg-built/Linux
+          retention-days: 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-Windows
+          path: ffmpeg-built/Windows
+          retention-days: 1
+
+  check:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Only GitHub's own machines. A pull request can run any code on the machine
+          # that checks it, so a public repository must have none of its maintainer's.
+          - name: Linux
+            os: ubuntu-latest
+          - name: Windows
+            os: windows-latest
+    needs: ffmpeg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      # What GPUI's Wayland and X11 backends are built against, and libva, which FFmpeg
+      # for Linux loads.
+      - name: Install what the windows are built against
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config clang cmake \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev \
+            libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-xkb-dev \
+            libfontconfig-dev libfreetype-dev libvulkan-dev libssl-dev libasound2-dev libdbus-1-dev \
+            libva2 libva-drm2
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # A cache never changes once it is saved. A new one is made when Rust, a
+          # Cargo.toml or Cargo.lock changes, and with this key also for new CI settings.
+          key: ${{ hashFiles('.github/cargo-ci.toml') }}
+      - run: cargo fmt --all --check
+      # With the settings of the tests, so that both use the same build scripts and
+      # macros. Otherwise each builds its own.
+      - run: >-
+          cargo clippy --workspace --all-targets --locked --config .github/cargo-ci.toml --
+          -D warnings -D clippy::undocumented_unsafe_blocks
+      - name: Build the tests
+        run: cargo test --workspace --locked --config .github/cargo-ci.toml --no-run
+      # From here on the cache is saved also if a test fails. Before, it would lack
+      # crates that every later run then has to build.
+      - name: Keep the cache
+        shell: bash
+        run: echo "CACHE_ON_FAILURE=true" >> "$GITHUB_ENV"
+      - run: cargo test --workspace --locked --config .github/cargo-ci.toml
+      # With stand-ins: a release whose files do not fit its sums and its feed is refused.
+      # On Linux too, where the real one is put together.
+      - name: Rehearse a release
+        run: pwsh -NoProfile -File installer/release-test.ps1
+      # The FFmpeg tests need FFmpeg's libraries: the ones that the job above built,
+      # which are those of the installer and of the AppImage. They run with the software
+      # decoder, since the runners are not known to have a graphics card.
+      - uses: actions/download-artifact@v8
+        with:
+          name: ffmpeg-${{ runner.os }}
+          path: ${{ runner.temp }}/ffmpeg
+      - name: Name FFmpeg's folder
+        shell: bash
+        run: echo "FARPANE_FFMPEG=${{ runner.temp }}/ffmpeg" >> "$GITHUB_ENV"
+      # FFmpeg for Linux needs libva 2.21 or newer, which the systems that Farpane
+      # supports have. A runner with an older one, such as Ubuntu 24.04, gets libva
+      # built from its source for these tests only.
+      - name: See whether FFmpeg loads here
+        id: loads
+        if: runner.os == 'Linux'
+        run: |
+          missing() {
+            LD_LIBRARY_PATH="$1" ldd -r "$FARPANE_FFMPEG/libavcodec.so.63" 2>&1 |
+              grep -E "not found|undefined symbol"
+          }
+          if missing "$FARPANE_FFMPEG"; then
+            sudo apt-get install -y --no-install-recommends meson ninja-build libdrm-dev
+            cd "$RUNNER_TEMP"
+            curl -sSfL -o libva.tar.gz https://github.com/intel/libva/archive/refs/tags/2.22.0.tar.gz
+            echo "467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735  libva.tar.gz" | sha256sum -c
+            tar xzf libva.tar.gz
+            meson setup libva-build libva-2.22.0 --prefix "$RUNNER_TEMP/libva" --libdir lib \
+              -Dwith_x11=no -Dwith_wayland=no -Dwith_glx=no
+            ninja -C libva-build install
+            if missing "$FARPANE_FFMPEG:$RUNNER_TEMP/libva/lib"; then
+              echo "::warning::FFmpeg does not load on this runner, so its tests did not run on Linux."
+              exit 0
+            fi
+            echo "LD_LIBRARY_PATH=$RUNNER_TEMP/libva/lib" >> "$GITHUB_ENV"
+          fi
+          echo "yes=true" >> "$GITHUB_OUTPUT"
+      # The tests that need a graphics card or a sound device are skipped by name, as
+      # these machines have none.
+      - name: FFmpeg unit tests
+        if: runner.os == 'Windows' || steps.loads.outputs.yes == 'true'
+        run: >-
+          cargo test --locked --config .github/cargo-ci.toml -p farpane-media --lib --
+          --include-ignored --skip vaapi --skip on_linux --skip a_second_of_quiet_sound
+          --skip writing_goes_on_after_an_underrun --skip a_card_that_catches_up
+      # The steps below name the workspace and not their package. The crates then have
+      # the same features as in the test step above, and none is built again.
+      # The recording tests need recordings that are not in git, and the ones that
+      # compare against a graphics card. Those are skipped here by name.
+      - name: FFmpeg media tests
+        if: runner.os == 'Windows'
+        run: >-
+          cargo test --locked --config .github/cargo-ci.toml --workspace --test recording --
+          --include-ignored --skip nvidia --skip intel --skip speed_of --skip sound
+          --skip strips --skip d3d11 --skip synthetic --skip what_the_user
+      - name: FFmpeg session video tests
+        if: runner.os == 'Windows' || steps.loads.outputs.yes == 'true'
+        run: >-
+          cargo test --locked --config .github/cargo-ci.toml --workspace --test video --
+          --include-ignored --test-threads=1
+      - name: FFmpeg session observation tests
+        if: runner.os == 'Windows' || steps.loads.outputs.yes == 'true'
+        run: >-
+          cargo test --locked --config .github/cargo-ci.toml --workspace --test observed --
+          --include-ignored --test-threads=1

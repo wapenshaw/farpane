@@ -1,0 +1,13 @@
+---
+import * as privacy from "../../../docs/PRIVACY.md";
+import Text from "../layouts/Text.astro";
+import { html } from "../lib/document";
+---
+<Text
+  title="Privacy - Farpane"
+  heading="Privacy"
+  description="Farpane collects nothing about you. What stays on your computer, and what goes over the network."
+  path="/privacy"
+>
+<Fragment set:html={await html(privacy)} />
+</Text>

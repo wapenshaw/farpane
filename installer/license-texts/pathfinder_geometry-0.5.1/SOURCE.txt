@@ -1,0 +1,1 @@
+The package was made from https://github.com/servo/pathfinder at a5e98fac00f433fe2ff4b2135383d82491b8bfc5, which has no license file. These files are from the root of the same repository at c1baff34ca00e0fa77d9f5ca015dbbdc0b5268c0, a later revision.

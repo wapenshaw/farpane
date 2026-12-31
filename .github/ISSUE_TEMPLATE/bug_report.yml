@@ -1,0 +1,48 @@
+name: Something doesn't work
+description: Farpane does something wrong, or doesn't do what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. Issues are public, so please leave out passwords, addresses and names, also in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Connect to …
+        2. Press …
+  - type: input
+    id: version
+    attributes:
+      label: Farpane version
+      description: It's in Farpane's settings. If you built Farpane yourself, give the commit.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your PC
+      options: [Windows 11, Linux with Wayland, Linux with X11]
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version on the Mac
+      placeholder: "27.0"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: In Farpane's settings, choose **Save to a file…** beside **Diagnostics** and drag the file in here. Farpane takes out names and addresses, but look through it before you attach it.

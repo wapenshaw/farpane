@@ -12,9 +12,9 @@ clap.workspace = true
 farpane-protocol.workspace = true
 farpane-session.workspace = true
 png = "0.18"
-rpassword = "7.5"
+rpassword = "8.0"
 zeroize.workspace = true
 
 [dev-dependencies]
 fake-mac.workspace = true
-num-bigint = "0.4"
+num-bigint = "0.5"

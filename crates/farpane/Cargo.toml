@@ -13,9 +13,9 @@ clap.workspace = true
 farpane-canvas.workspace = true
 farpane-session.workspace = true
 gpui.workspace = true
-gpui-base = "=1.1.0"
-gpui-component = "=1.1.0"
-gpui-kit-assets = "=1.1.0"
+gpui-base = "=1.2.0"
+gpui-component = "=1.2.0"
+gpui-kit-assets = "=1.2.0"
 gpui_platform.workspace = true
 # Pictures on the clipboard are converted with it. GPUI brings it already.
 image = { workspace = true, features = ["bmp", "jpeg", "png", "tiff"] }

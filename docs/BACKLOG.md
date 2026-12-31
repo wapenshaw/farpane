@@ -15,21 +15,13 @@ In this file, the reference Mac is an M4 Pro on macOS 27.3, and the reference PC
 
 ## To build
 
-### Before the first release
+### Releases
 
-The first public release waits for all of these.
+#### A14. The first update from the public feed (S)
 
-#### A14. The first release and its update feed (S)
+1.0.0 is out, and Farpane's own check accepts its feed and its installer. No copy of Farpane has updated itself from a release on GitHub yet, as there is none after 1.0.0. The addresses of the feed and of the release page, which other copies of Farpane open, contain the name of the public repository.
 
-The release steps are built, as [SPEC.md](SPEC.md) section 8 describes. Merging release-please's pull request builds, signs, checks and publishes the release, so it is merged only on the day of the release. `installer\release-test.ps1` tries the scripts with small stand-ins. The steps have not run from beginning to end with real files, and no update has come from a public feed. The first version is 1.0.0. The addresses of the feed and of the release page, which other copies of Farpane open, contain the name of the public repository.
-
-Done when 1.0.0 is out, its page opens without an account, and a build of it updates from the release after it.
-
-#### A15. FFmpeg's source beside the release (S)
-
-`installer\build.ps1` writes `Farpane-<version>-ffmpeg-source.zip` beside the installer, and the workflow puts the zip into the release. There is no release yet to offer it in. The GCC and MinGW-w64 runtimes that are linked in ask for notices only, so the zip holds neither their source nor object files.
-
-Done when an installer built by `build.ps1` installs and plays Smooth, and the zip is offered beside it.
+Done when an installed 1.0.0 and its AppImage have updated to the release after it.
 
 #### L6. The Flatpak on a real desktop (S)
 

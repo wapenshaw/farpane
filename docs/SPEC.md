@@ -979,7 +979,7 @@ The rendering design and its alternatives are in [ARCHITECTURE.md](ARCHITECTURE.
 
 ### Updates
 
-A build that was given the address of a feed asks the feed for a newer version a few seconds after it starts, then once a day, and when the user clicks **Check for updates**. A setting turns the automatic check off. A build without an address, as every build is until the feed has a public one, only opens the release page. A development build asks only on a click.
+A build that was given the address of a feed asks the feed for a newer version a few seconds after it starts, then once a day, and when the user clicks **Check for updates**. A setting turns the automatic check off. A build without an address, such as a test build, only opens the release page. A development build asks only on a click.
 
 #### Asking
 

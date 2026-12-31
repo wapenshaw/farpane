@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="96" alt="Farpane's icon, a sunset over a lake">
+  <a href="https://farpane.wapenshaw.dev"><img src="docs/images/icon.png" width="144" alt="Farpane's icon, a sunset over a lake"></a>
 </p>
 
 <h1 align="center">Farpane</h1>
@@ -7,6 +7,20 @@
 <p align="center">
   Your Mac, in a window on your Windows or Linux PC.<br>
   Nothing to install on the Mac, and no account to create.
+</p>
+
+<p align="center">
+  <a href="https://farpane.wapenshaw.dev"><img src="https://img.shields.io/badge/Website-d9622b?style=for-the-badge" alt="Website"></a>
+  <a href="https://farpane.wapenshaw.dev/windows"><img src="https://img.shields.io/badge/Windows-0067c0?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTIgMmg5LjV2OS41SDJ6TTEyLjUgMkgyMnY5LjVoLTkuNXpNMiAxMi41aDkuNVYyMkgyek0xMi41IDEyLjVIMjJWMjJoLTkuNXoiLz48L3N2Zz4%3D" alt="Farpane for Windows"></a>
+  <a href="https://farpane.wapenshaw.dev/linux"><img src="https://img.shields.io/badge/Linux-333333?style=for-the-badge&amp;logo=linux&amp;logoColor=white" alt="Farpane for Linux"></a>
+  <a href="https://farpane.wapenshaw.dev/guide"><img src="https://img.shields.io/badge/User_guide-555555?style=for-the-badge" alt="User guide"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/wapenshaw/farpane/releases/latest"><img src="https://img.shields.io/github/v/release/wapenshaw/farpane?label=release" alt="Latest release"></a>
+  <a href="https://github.com/wapenshaw/farpane/actions/workflows/ci.yml"><img src="https://github.com/wapenshaw/farpane/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
+  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/made_with-Rust-b7410e?logo=rust" alt="Made with Rust"></a>
 </p>
 
 <p align="center">
@@ -78,7 +92,7 @@ macOS already knows how to share its screen. Farpane uses exactly that, so you t
 
 ## Download
 
-Get it from the [latest release](https://github.com/wapenshaw/farpane/releases/latest):
+Get it from [farpane.wapenshaw.dev](https://farpane.wapenshaw.dev/#download) or the [latest release](https://github.com/wapenshaw/farpane/releases/latest):
 
 - **Windows 11:** the `.exe` installs it. The portable `.zip` runs without installing and keeps its settings in its own folder.
 - **Debian 13, Ubuntu 26.04, Linux Mint 27 and Pop!_OS 26.04:** the `.deb`.
@@ -86,12 +100,12 @@ Get it from the [latest release](https://github.com/wapenshaw/farpane/releases/l
 - **Any of these Linux systems, without installing:** the `.AppImage`.
 - **Any Linux system with Flatpak:** the `.flatpak`.
 
-**Updates:** Farpane tells you when there is a new version. If you installed it on Windows with the `.exe`, or use the `.AppImage`, it can then update itself. For the `.deb`, `.rpm`, `.flatpak` and portable `.zip`, download the new file from the same page, because your system's own updates don't include Farpane.
+**Updates:** Farpane tells you when there is a new version. If you installed it on Windows with the `.exe`, or use the `.AppImage`, it can then update itself. For the `.deb`, `.rpm`, `.flatpak` and portable `.zip`, download the new file from the same place, because your system's own updates don't include Farpane.
 
 Windows is where Farpane is most complete. The Linux version is younger, so expect a few rough edges.
 
 > [!NOTE]
-> **Windows may show a blue "Windows protected your PC" screen.** That is SmartScreen. It warns about new apps until enough people have downloaded them, [even when they are signed](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation). If you got the file from the page above, choose **More info**, then **Run anyway**.
+> **Windows may show a blue "Windows protected your PC" screen.** That is SmartScreen. It warns about new apps until enough people have downloaded them, [even when they are signed](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation). If you got the file from one of these two pages, choose **More info**, then **Run anyway**.
 
 ## Get your Mac ready
 
@@ -108,5 +122,17 @@ Away from home, use a VPN such as Tailscale or WireGuard. Please don't open the 
 ## Take part
 
 Bug reports, ideas and pull requests are welcome. [Building Farpane](docs/BUILDING.md) gets you started, and it comes with a pretend Mac, so you don't need a real one to try a change. If you wonder how it all works, the [architecture](docs/ARCHITECTURE.md) tells the whole story.
+
+- [Contributing](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md)
+- [Report a bug or suggest something](https://github.com/wapenshaw/farpane/issues)
+- [Report a security problem](SECURITY.md) in private
+- [What changed](CHANGELOG.md) in each version
+- [What is planned](docs/BACKLOG.md), and what was left out
+
+## License
+
+Farpane is free and open source under the [MIT License](LICENSE). Work from other projects in it is listed in the [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Made by [wapenshaw.dev](https://wapenshaw.dev).
 
 <sub>Farpane is an independent project and is not affiliated with Apple. Mac, macOS and Screen Sharing are Apple's.</sub>

@@ -990,8 +990,8 @@ All of it on 31 December 2026 with Chrome 159 without a window, on Windows 11 wi
 | release-please's settings, on a copy of `Cargo.toml` and `Cargo.lock` | Tried |
 | Putting a release together and checking it, with `installer/release-test.ps1` (31 December 2026, on Windows and in a Linux container). It runs the real `release.ps1` and `check-release.ps1` with small files and a stand-in for GitHub | Passed. A complete release was accepted, and all 36 damaged or wrongly signed ones and one that was already published were refused |
 | A feed that `release.ps1` signed, read by Farpane's own check (31 December 2026, on Windows) | Accepted with the right key and refused with another one, with a key of the test and with the real one |
-| Whether GitHub gives the SHA-256 of a file in a private draft | Not tested. `check-release.ps1` downloads the file if GitHub gives none |
-| A release from its beginning to its end | Not tested. Each part was tried alone, those that need GitHub with stand-ins |
+| The release of 1.0.0 from its beginning to its end (1 January 2027), downloaded without an account | Passed. All 7 sums were right, Windows 11 says that the signatures of the installer and of `farpane.exe` in the portable zip are valid, and Farpane's own check accepted the feed and the installer with the key that is built in. The six downloads on the website answered. The downloaded files were not installed |
+| An update from one public release to the next | Not tested, as there is only one |
 | The installer with its license files on a clean Windows | Not tested |
 | A test build on GitHub (31 December 2026), as a pre-release with the files for Windows and Linux | Passed. The checksums were right, and the portable zip started on Windows 11 as `1.0.0+test.27`. The other files were not installed |
 | Windows' own checks of the downloaded installer | Not tested |

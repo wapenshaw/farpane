@@ -1686,7 +1686,7 @@ dependencies = [
 
 [[package]]
 name = "fake-mac"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "aes",
  "clap",
@@ -1704,7 +1704,7 @@ dependencies = [
 
 [[package]]
 name = "farpane"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -1742,7 +1742,7 @@ dependencies = [
 
 [[package]]
 name = "farpane-canvas"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -1761,7 +1761,7 @@ dependencies = [
 
 [[package]]
 name = "farpane-media"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "libloading 0.9.1",
@@ -1771,7 +1771,7 @@ dependencies = [
 
 [[package]]
 name = "farpane-probe"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -1786,7 +1786,7 @@ dependencies = [
 
 [[package]]
 name = "farpane-protocol"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "aes",
  "bytemuck",
@@ -1806,7 +1806,7 @@ dependencies = [
 
 [[package]]
 name = "farpane-session"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "fake-mac",

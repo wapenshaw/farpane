@@ -9,6 +9,7 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
+      VALUE "CompanyName", "wapenshaw"
       VALUE "FileDescription", "Farpane"
       VALUE "FileVersion", VERSION_TEXT
       VALUE "InternalName", "farpane"

@@ -7,7 +7,7 @@ const dist = new URL("dist/", import.meta.url);
 const port = Number(process.env.PORT ?? 4173);
 const types = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".ico": "image/x-icon",
-  ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".js": "text/javascript", ".mp4": "video/mp4",
+  ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".js": "text/javascript", ".mp4": "video/mp4",
 };
 const everywhere = (await readFile(new URL("_headers", dist), "utf8")).split(/\n\s*\n/)[0];
 const headers = Object.fromEntries([...everywhere.matchAll(/^ +([\w-]+): (.+)$/gm)].map(([, name, value]) => [name, value.trim()]));

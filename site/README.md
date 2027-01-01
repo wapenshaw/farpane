@@ -1,6 +1,6 @@
 # farpane.wapenshaw.dev
 
-Farpane's website: static pages made with [Astro](https://docs.astro.build) and served by Cloudflare as a static-assets Worker. It's separate from the app.
+Farpane's website: static pages made with [Astro](https://docs.astro.build) and served by Cloudflare as a static-assets Worker, with a little code for the video on the start page. It's separate from the app.
 
 ```sh
 cd site
@@ -33,6 +33,7 @@ The page is complete without a script: a drawn lake (`src/components/Scene.astro
 - The waterline of the scene continues the floor line inside the app's window. `--below` in `src/styles/site.css` does it, from the pixel row of that line in `window.webp`. After a new picture of the app, measure the row again.
 - `src/assets/window.webp` is a lossless copy of a PNG of the app's window, made with `ffmpeg -i dark.png -c:v libwebp -lossless 1`.
 - `public/og.png`, the link-preview card, is a screenshot of the start page itself at 1200 × 630, without its button. Take it again when the page changes.
+- `public/driver.mp4` is the cartoon on the start page, 720 wide and with sound effects only. It loads when somebody plays it. Cloudflare's static files ignore `Range` requests, which Safari needs to play a video, so `src/worker.ts` answers them for that one file.
 - `public/licenses/three.txt` has the license of three.js, which the built script leaves out. Copy it again from `node_modules/three/LICENSE` with a new version.
 - `public/favicon.ico` is Farpane's own icon. `public/apple-touch-icon.png` is the same picture at 180 px with its corners filled.
 - The Content-Security-Policy in `public/_headers` allows no inline styles or scripts, and the build stops if a page has one. It allows Cloudflare Web Analytics, whose script Cloudflare adds to the page.

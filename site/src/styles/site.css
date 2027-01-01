@@ -181,7 +181,7 @@ h1 {
 }
 
 /* --- the rest of the start page --- */
-.shown, .more, .ready, .downloads { padding: clamp(56px, 7vw, 104px) var(--pad) 0; }
+.shown, .more, .film, .ready, .downloads { padding: clamp(56px, 7vw, 104px) var(--pad) 0; }
 .shown { display: grid; gap: 28px; }
 .shown img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .shown ul { margin-top: 18px; padding: 0; list-style: none; color: #dcdcec; }
@@ -193,6 +193,13 @@ h1 {
 :is(.more, .features) dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 32px 48px; }
 dt { font-weight: 600; font-size: 19px; }
 dd { margin: 6px 0 0; color: #dcdcec; }
+
+.film { display: grid; gap: 28px; }
+.film p { margin-top: 18px; color: #dcdcec; }
+.film video { display: block; width: min(100%, 340px); height: auto; margin: 0 auto; border-radius: 12px; }
+@media (min-width: 1024px) {
+  .film { grid-template-columns: minmax(0, 1fr) var(--win); gap: 56px; align-items: center; }
+}
 
 .ready ol { display: grid; gap: 24px 48px; margin-top: 24px; padding: 0 0 0 1.2em; color: #dcdcec; }
 .ready li { padding-left: 6px; }
